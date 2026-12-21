@@ -122,6 +122,8 @@ export function ChatRoom({ id, chat, player, onBack, onDraft, onSend, onNewChat 
     if (!node) return;
     node.style.height = "auto";
     node.style.height = `${Math.min(120, node.scrollHeight)}px`;
+    // Words given back after a failure can be longer than the box, so show the end, where the cursor is.
+    if (node.selectionEnd === node.value.length) node.scrollTop = node.scrollHeight;
   }, [chat.draft, chat.mode]);
 
   // The opening line shrinks into the conversation instead of jumping there.

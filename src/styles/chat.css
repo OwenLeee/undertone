@@ -64,6 +64,8 @@
 .composer textarea {
   flex: 1; min-width: 0; height: 42px; padding: 8px 0; resize: none; border: 0; border-radius: 0; outline: none;
   font: inherit; font-size: 18px; line-height: 26px; color: inherit; background: none; caret-color: var(--p);
+  /* Long text scrolls through the padding. Painting only the content keeps half a line from showing there. */
+  mask: linear-gradient(#000 0 0) content-box no-repeat;
 }
 .composer textarea::placeholder { color: #6a6178; opacity: 1; }
 .send { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; flex: none; background: var(--p); color: #fff; transition: opacity 0.2s; }
