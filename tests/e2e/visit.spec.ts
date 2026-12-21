@@ -66,6 +66,30 @@ test("the whole visit: like, Liked, chat, back, remove, undo, reload", async ({ 
   expect(problems).toEqual([]);
 });
 
+test("nobody looks liked while the page loads", async ({ page }) => {
+  // Reads the message's style before the stylesheet arrives, which browsers sometimes do by themselves.
+  await page.route("**/*.css", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const faded: string[] = [];
+    Object.assign(window, { faded });
+    document.addEventListener("transitionrun", (event) => {
+      if ((event.target as Element).matches(".youliked")) faded.push(event.propertyName);
+    });
+    new MutationObserver((_, observer) => {
+      const message = document.querySelector(".sheet:not(.under) .youliked");
+      if (!message) return;
+      observer.disconnect();
+      void getComputedStyle(message).opacity;
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await open(page);
+  await expect(page.locator(".sheet:not(.under) .youliked")).toBeHidden();
+  expect(await page.evaluate(() => (window as unknown as { faded: string[] }).faded)).toEqual([]);
+});
+
 test("passing all six ends on the Liked page", async ({ page }) => {
   await open(page);
   await drag(page, page.viewportSize()!.width > 700 ? -330 : -140);
