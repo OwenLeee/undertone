@@ -209,6 +209,8 @@ export function ChatRoom({ id, chat, player, onBack, onDraft, onSend, onNewChat 
       <>
         <form
           className="composer"
+          // The browser counts spaces at the ends, which are never sent. Our own check decides what is too long.
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
             send(chat.draft, true);
