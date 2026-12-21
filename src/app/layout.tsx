@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import "@/styles/base.css";
 import "@/styles/browse.css";
 import "@/styles/liked.css";
+import "@/styles/chat.css";
 
 const familjen = localFont({
   src: "../fonts/familjen-grotesk-latin.woff2",
