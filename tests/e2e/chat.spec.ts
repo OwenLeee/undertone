@@ -139,6 +139,27 @@ test("keeps every word when a message fails, even past the longest that can be s
   await expect(page.locator(".message")).toHaveCount(1);
 });
 
+test("sends a full-length message that still has spaces after it", async ({ page }) => {
+  await openChat(page);
+  await page.route("**/api/chat", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await route.abort();
+  });
+  // Words given back after a failure are the only way past the box's own limit of 300.
+  await say(page, "a".repeat(200));
+  await page.getByRole("textbox").fill(`${"b".repeat(99)}     c`);
+  await expect(page.locator(".note")).toContainText("That didn't send.");
+  await page.getByRole("textbox").press("ControlOrMeta+End");
+  await page.getByRole("textbox").press("Backspace");
+  const message = `${"a".repeat(200)} ${"b".repeat(99)}`;
+  await expect(page.getByRole("textbox")).toHaveValue(`${message}     `);
+
+  await page.unroute("**/api/chat");
+  // Pressing Enter skips the browser's own form checks, so this has to be a click.
+  await press(page, "Send");
+  await expect(replies(page).last()).toHaveText(`You said: ${message}`);
+});
+
 test("the voices are kept by the browser for a day", async ({ request }) => {
   expect((await request.get("/voices/tess.mp3")).headers()["cache-control"]).toBe("public, max-age=86400");
 });
