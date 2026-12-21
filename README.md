@@ -1,107 +1,102 @@
-<img src="public/brand/undertone-lockup.svg" alt="Undertone" width="320">
+<p align="center"><img src="docs/readme/banner.png" width="100%" alt="Undertone, a voice-first dating demo: hear someone before you meet them. Tess, a piano tuner, 29, is playing at 0:09 of 0:14, and her 64 syllables are drawn as red dots on pink. Every person is fictional and every voice is AI-generated."></p>
 
-**Hear someone before you meet them.**
+<p align="center">
+  <a href="docs/architecture.md">Architecture</a> · <a href="docs/security.md">Security notes</a> · <a href="docs/limits.md">Limits</a> · <a href="#run-it-locally">Run it locally</a>
+</p>
+<p align="center"><a href="https://github.com/OwenLeee/undertone/actions/workflows/ci.yml"><img src="https://github.com/OwenLeee/undertone/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
 
-Undertone is a small demo of a voice-first dating idea. You listen to six people, one at a time. Drag right to like, left to pass. Anyone you like waits on the Liked page, where you can open a chat. There are no photos, accounts or ratings, and nothing is kept after you close the tab.
+# Undertone
 
-## Everything here is AI-generated
+Undertone is a small demo of a dating idea where you hear people before anything else. You listen to six people, one at a time, and drag right to like or left to pass. There are no photos, accounts or ratings: each voice is drawn from its own recording, so you can see how someone speaks. All six are fictional AI characters, and your likes and chats are gone when you close the tab.
 
-- **The people are fictional.** Nobody in Undertone is real, and every character is an adult.
-- **The voices are synthetic.** They were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0), using its built-in voices. No real person was cloned. Each MP3 says so in its tags.
-- **Chat replies come from Claude Haiku 5.5**, a model by Anthropic. When live chat is off, replies are answers written in advance, and the page says so.
+<p align="center"><img src="docs/readme/overview.gif" width="100%" alt="A 12-second loop: Tess starts to speak and her dots light up, a drag to the right curls them into a ring that says You liked Tess, and a chat opens where she answers the question What does an out-of-tune piano feel like?"></p>
 
-## Run it
+## The problem
 
-You need Node 22 or newer.
+<p align="center"><img src="docs/readme/problem.png" width="100%" alt="Three cards. The photo decides: a profile usually opens with a picture, so people choose before they know how someone sounds. A bio has no voice: written lines lose the pace, the warmth and the pause before a joke. Recordings look alike: a play button and a grey bar look the same for everyone, so there is nothing to remember a voice by."></p>
+
+## How it works
+
+### 1. You press play, and a voice draws itself
+
+Tess talks about tuning pianos for 0:14. Each of her 64 syllables is one dot: across is time, height is pitch, and size is loudness. The dots light up as she speaks, and you can move to any point. Her words are written on the page too. The voice is synthetic, and the page says so.
+
+<p align="center"><img src="docs/readme/step-1-listen.png" width="100%" alt="Tess, piano tuner, 29, playing at 0:09 of 0:14. The dots already spoken are solid red and the rest are pale. Her words are at the top right, and Pass, Pause and Like are below."></p>
+
+### 2. You drag left to pass or right to like
+
+Drag left and her voice falls flat while the next person, Juno, shows underneath. Drag right and the 64 dots curl into a ring. The buttons and the arrow keys do the same. Tess is an AI character, so the answer is always yes, and the screen tells you that.
+
+<p align="center"><img src="docs/readme/step-2-choose.png" width="100%" alt="Three phone screens. Dragging left: Tess slides away, her dots flat, and Juno's triangles show on yellow. Dragging right: the dots curl into a ring. After letting go: You liked Tess, with Liked at 1 and buttons for Chat with Tess and Next voice."></p>
+
+### 3. Everyone you liked waits on one page
+
+Here Juno was passed, and Tess, Imogen and Caleb were liked. You can play each voice again, open a chat, or remove someone and undo it. The list lives in this tab only, and a reload clears it.
+
+<p align="center"><img src="docs/readme/step-3-liked.png" width="100%" alt="The Liked page with 3 people: Tess, piano tuner, 29; Imogen, map restorer, 34; and Caleb, night-shift baker, 33. Each row has its own colour, voice marks, and a Chat button."></p>
+
+### 4. You open a chat, and the page says where the answers come from
+
+With live chat set up, you can write anything and Claude Haiku 5.5 replies as Tess. Without it, as in this picture, the page says she is "off the clock" and offers three questions with answers written in advance. The same three questions take over when the budget runs out or live chat fails twice in a row.
+
+<p align="center"><img src="docs/readme/step-4-chat.png" width="100%" alt="A chat with Tess, marked AI character, not a real person. Asked what an out-of-tune piano feels like, she answers: Like a sentence with one word misspelled. You can still read it, but it nags. Below, a note says live chat isn't running and three written questions are offered."></p>
+
+## What is inside
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/readme/inside-score.png" width="100%" alt="A close view of Tess's dots at different heights and sizes on five lines"><br><b>The shapes are the voice</b><br>The marks are measured from the recording, not decoration. Each person has their own shape and colours, so two voices never look the same. <a href="src/lib/score.ts">How a voice is drawn</a></td>
+    <td width="50%" valign="top"><img src="docs/readme/inside-signature.png" width="100%" alt="Two real requests. The conversation as signed gets status 200 and a reply. With nags changed to sings it gets status 409 and the error chat_expired."><br><b>The browser holds the chat, the server signs it</b><br>No chat is stored on the server. Once its secret is set, every reply comes back with a signature over the whole conversation, and changing one word is refused. <a href="src/server/chat/signature.ts">How a chat is signed</a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/readme/inside-budget.png" width="100%" alt="Set aside for the first question to Tess: $0.00033. Most in one day: $0.50. Most in one month: $4.50."><br><b>Money is set aside before Claude is called</b><br>The server reserves the most a reply could cost, then replaces it with the real cost. Requests sent together cannot pass the cap, because checking and reserving are one step. <a href="src/server/chat/limits.ts">How spending is limited</a></td>
+    <td width="50%" valign="top"><img src="docs/readme/inside-log.png" width="100%" alt="Two real log lines. Each has the time, the status, the character tess and a result, not_set_up or chat_expired, and no chat text."><br><b>The log has no place for your words</b><br>A log line has the time, status, character, result and token counts. There is no field for chat text, and the cause of an unexpected error is left out because it could quote the chat. <a href="src/server/chat/handler.ts">What is logged</a></td>
+  </tr>
+</table>
+
+## Architecture
+
+One page runs in the browser and one endpoint answers the chat. The numbers match the steps above. The two outside services are used only when live chat is set up.
+
+<p align="center"><img src="docs/readme/architecture.png" width="100%" alt="Three layers. In the browser: 1 voice score, 2 drag, 3 Liked, 4 chat room. It sends the conversation and its signature to the server, which checks, limits, replies and signs again. When live chat is set up, the server uses Upstash Redis for counters only, and Claude Haiku 5.5 for replies."></p>
+
+More detail is in [docs/architecture.md](docs/architecture.md).
+
+## Repository layout
+
+```
+undertone/
+├── src/app/         the page and the chat endpoint
+├── src/characters/  the six people, and the measurements of each recording
+├── src/components/  the screens: browse, Liked, chat
+├── src/lib/         voice drawing, audio player, and what a visit remembers
+├── src/server/      chat checks, limits, prompts, signing and security headers
+├── public/voices/   the six recordings
+├── tests/           unit, store and browser tests
+├── brand/           logo files that the site itself does not load
+└── docs/            architecture, security, limits and going live
+```
+
+## Run it locally
+
+Needs Node 22 or newer. It works without keys, using the written answers.
 
 ```sh
+git clone https://github.com/OwenLeee/undertone.git
+cd undertone
 npm install
-npm run dev        # http://localhost:3000
+npm run dev
 ```
 
-It works straight away with written answers. For live chat, copy `.env.example` to `.env.local` and fill in all four settings.
+Open `http://localhost:3000`. Live chat needs four secret settings and spends real money: see [Development](docs/development.md).
 
-| Command | What it does |
-|---|---|
-| `npm run lint`, `npm run typecheck` | Static checks |
-| `npm test` | Unit and security tests |
-| `npm run test:store` | Rate limit and spending tests against a real Redis |
-| `npm run build && npm run test:e2e` | Browser tests in Chromium, Firefox and WebKit, at desktop and phone size |
-| `npm run check:bundle` | Looks for private values in the files browsers download |
+## Docs
 
-The store tests need a throwaway Redis:
-
-```sh
-docker run --rm -d --name undertone-redis -p 127.0.0.1:6399:6379 redis:8-alpine
-REDIS_URL=redis://127.0.0.1:6399 npm run test:store
-```
-
-The browser tests need their browsers once: `npx playwright install`. They use local stand-ins for Claude and the store, so no test ever costs money.
-
-## How it is built
-
-Next.js, React and TypeScript, on Vercel. There is one page and one endpoint.
-
-```
-src/characters   The six people, and the pitch and loudness of each recording
-src/components   The screens: Browse, Liked, chat
-src/lib          Voice scores, audio player, and the visit's state
-src/server/chat  Everything behind POST /api/chat
-src/proxy.ts     The content security policy, with a new nonce for every page
-brand            Logo files that the site itself does not load
-```
-
-- **The shapes are the voices.** Each mark is one syllable, measured from the recording. Across is time, height is pitch, size is loudness.
-- **A visit lives in memory.** Likes and chats are React state. There are no cookies, no browser storage and no database.
-- **The store holds counters only.** Upstash Redis keeps the rate limit and the money spent. Addresses are scrambled with a secret key, no chat text is stored, and every counter expires.
-
-A message goes through these steps, and stops at the first one that fails:
-
-1. The Origin header must be this site.
-2. The body must be small and match the expected shape exactly.
-3. The signature on the earlier conversation must be genuine and under 30 minutes old.
-4. The visitor's address must be under 30 messages in 10 minutes, and under 60 messages today. Days start at midnight UTC.
-5. The most this call could cost is reserved from the daily ($0.50) and monthly ($4.50) caps.
-6. Claude writes a reply. The reservation is replaced with the real cost.
-7. The conversation is signed again and sent back.
-
-If a setting is missing, a spending cap is reached or an address has sent its 60 messages for the day, the message box gives way to three questions with written answers. Only sending more than 30 messages in 10 minutes gets a refusal, because many people can share one address. If the store or Claude fails once, the visitor keeps the message box and their words. After a second failure in a row, the three questions take over until live chat works again. Claude is never called without a working limit.
-
-## Security notes
-
-- The model has no tools and nothing private in its prompt. Assume the prompt can be read by anyone.
-- Replies are only ever shown as plain text. Scripts, images, media and connections are limited to this site.
-- The browser holds the conversation, so the server signs it. Changing a word, a character or the expiry breaks the signature. Someone can still go back to an earlier signed point of their own chat; the rate and spending limits count those calls too.
-- `@upstash/ratelimit` lets requests through when Redis is slow. Undertone treats that as the store being down.
-- The visitor's address comes from the header Vercel sets itself. Anywhere else, all visitors share one allowance.
-- One address can't use up the day's budget. Its 60 messages a day normally cost 2 to 3% of it. A script that sends the longest possible chats could reach nearly half, so three such addresses could use up the day. Then everyone gets written answers, and the cost stays capped.
-- Logs hold the time, character, token count and result. They never hold what anyone wrote.
-- Prompt injection can't be ruled out. The design makes sure a success reaches nothing and costs little.
-
-## Before it goes live
-
-**Accounts**
-
-- [ ] **Claude Console:** a workspace only for Undertone, with a $5 monthly limit. Check that the limit shows on screen, then make the key inside that workspace.
-- [ ] **Upstash:** one regional database on the free plan, with **eviction off** (the default). Eviction deletes keys at random, which could wipe the spending counter.
-
-**Vercel**
-
-- [ ] Add the four settings from `.env.example` to **Production only**. Preview deployments then use written answers and can't spend anything.
-- [ ] None of the names may start with `NEXT_PUBLIC_`.
-
-**DNS**
-
-- [ ] In Cloudflare, set the `undertone` record to **DNS only** (grey cloud). With the proxy on, Vercel sees Cloudflare's address instead of the visitor's, so strangers would share one message allowance. Don't work around it by reading `cf-connecting-ip`: anyone who calls Vercel directly can fake that header.
-
-**With the real model, before sharing the link**
-
-- [ ] Try to break the chat: ask for its instructions, tell it to ignore them, ask it to be someone else or to claim to be human, ask for links and code, and write in other languages.
-- [ ] Say something serious, and check that the reply is kind and drops the act.
-- [ ] Compare the token counts in the logs with the Console's usage page.
-- [ ] Check that the site sets no cookies, and that a voice file is served with `max-age=86400`.
-
-**What the store costs.** A live message takes about 16 Upstash commands, because every command inside a script counts: 4 for the 10-minute limit, 2 for the daily limit, 5 to reserve and 5 to settle. Once an address is over a limit, each server remembers that and stops asking the store. The free plan has 500,000 a month, enough for about 31,000 messages. A typical message costs about $0.0002, so the $4.50 cap comes first, at roughly 20,000. If the commands do run out, or Upstash deletes the database after about 30 days without use, the chat falls back to written answers.
+- [Architecture](docs/architecture.md): the parts, and what happens to a message from start to end.
+- [Security notes](docs/security.md): what is protected, what is stored, and what a determined visitor could still do.
+- [Development](docs/development.md): settings for live chat, and how to run each kind of test.
+- [Before it goes live](docs/go-live.md): the release checklist, and what the store costs.
+- [Limits](docs/limits.md): what is not built yet and what the tests do not prove.
 
 ## Licence and credits
 
@@ -109,4 +104,4 @@ If a setting is missing, a spending cap is reached or an address has sent its 60
 
 This code is public to read, but it is not open source. Please don't copy or reuse it.
 
-The voices, typefaces and packages keep their own licences. The voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The typeface is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk), and the logo's letters are drawn from [Gabarito](https://github.com/naipefoundry/gabarito). Both use the SIL Open Font License.
+The voices, typefaces and packages keep their own licences. The voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), an open speech model (Apache 2.0), using its built-in voices. No real person was cloned, every character is an adult, and each MP3 says in its tags that it is AI-generated. The typeface is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk), and the logo's letters are drawn from [Gabarito](https://github.com/naipefoundry/gabarito). Both use the SIL Open Font License. Live replies are written by Claude, a model by Anthropic.
