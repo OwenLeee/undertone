@@ -9,6 +9,7 @@ const box = (page: Page) => page.getByRole("textbox");
 const note = (page: Page) => page.locator(".note");
 
 async function shoot(page: Page, name: string) {
+  await page.mouse.move(0, 0); // so nothing is shown as pointed at
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: `screenshots/${page.viewportSize()!.width}-${name}.png`, animations: "disabled" });
 }
@@ -35,12 +36,16 @@ test("browsing, one liked, and the Liked page", async ({ page }) => {
   await press(page, "Like");
   await expect(page.getByRole("button", { name: "Chat with Tess" })).toBeVisible();
   await shoot(page, "02-liked-one");
-  await press(page, "Next voice");
+  await likedButton(page).click();
+  await expect(page.locator(".likedpage .person")).toHaveCount(1);
+  await shoot(page, "03-liked-page-one");
+  await press(page, "Keep listening");
+  await press(page, "Next");
   await expect(person(page, "Juno")).toBeVisible();
   await press(page, "Like");
   await likedButton(page).click();
-  await expect(page.getByRole("heading", { name: "Liked", exact: true })).toBeVisible();
-  await shoot(page, "03-liked-page");
+  await expect(page.locator(".likedpage .person")).toHaveCount(2);
+  await shoot(page, "03-liked-page-two");
 });
 
 test("a chat, before and after the first message", async ({ page }) => {
@@ -69,18 +74,18 @@ test("far too much text, with and without a failure notice", async ({ page }) =>
     await new Promise((resolve) => setTimeout(resolve, 1000));
     await route.abort();
   });
-  const words = "I heard a busker play the same four notes all the way home and now they will not leave me alone. ";
-  const full = words.repeat(4).slice(0, 299) + ".";
+  // Two messages of 290 characters, joined by a space when the first one comes back.
+  const full = "I heard a busker play the same four notes all the way home and now they will not leave me alone. ".repeat(3).trim();
   await say(page, full);
   await box(page).fill(full);
   await expect(note(page)).toHaveText(
-    "That didn't send. Check your connection and try again. That's 301 characters too long to send in one message.",
+    "That didn't send. Check your connection and try again. That's 281 characters too long to send in one message.",
   );
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   await shoot(page, "07-too-long-after-failure");
   await box(page).press("ControlOrMeta+End");
   await box(page).press("Backspace");
-  await expect(note(page)).toHaveText("That's 300 characters too long to send in one message.");
+  await expect(note(page)).toHaveText("That's 280 characters too long to send in one message.");
   await expect(page.getByRole("button", { name: "Send" })).toBeDisabled();
   await shoot(page, "08-too-long");
 });
