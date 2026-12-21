@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      redis:
+        image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+        ports: ["6379:6379"]
+        options: --health-cmd "redis-cli ping" --health-interval 2s --health-timeout 2s --health-retries 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:store
+        env: { REDIS_URL: "redis://127.0.0.1:6379" }
+      - name: Build with throwaway settings, then look for them in the browser files
+        run: |
+          export ANTHROPIC_API_KEY="canary-$(openssl rand -hex 24)"
+          export UPSTASH_REDIS_REST_URL="https://canary-$(openssl rand -hex 12).invalid"
+          export UPSTASH_REDIS_REST_TOKEN="canary-$(openssl rand -hex 24)"
+          export CHAT_SIGNING_SECRET="canary-$(openssl rand -hex 24)"
+          npm run build
+          npm run check:bundle
+
+  browsers:
+    name: Browser tests (${{ matrix.browser }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: npm run test:e2e -- --project=${{ matrix.browser }}-desktop --project=${{ matrix.browser }}-phone
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 7
+
+  scans:
+    name: Secrets and vulnerable packages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24 }
+      - run: scripts/install-gitleaks.sh "$RUNNER_TEMP/gitleaks"
+      - name: Prove both scanners can fail
+        run: scripts/test-scanners.sh "$RUNNER_TEMP/gitleaks/gitleaks"
+      - name: Scan the files as they are now
+        run: '"$RUNNER_TEMP/gitleaks/gitleaks" dir . --no-banner --redact'
+      # A pull request scans the commits it adds. On main there is no base, so every commit is scanned.
+      - name: Scan the commits
+        env: { BASE: "${{ github.event.pull_request.base.sha }}" }
+        run: scripts/scan-history.sh "$RUNNER_TEMP/gitleaks/gitleaks" $BASE
+      - run: npm audit --audit-level=high
