@@ -163,6 +163,16 @@ test("moving the slider while a voice is still loading keeps it playing, from th
   await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:(09|1\d) \//, { timeout: 15_000 });
 });
 
+test("moving the slider while a voice is still loading doesn't move the next voice", async ({ page }) => {
+  await page.route("**/voices/tess.mp3", () => {}); // never answered
+  await open(page);
+  await press(page, "Play Tess");
+  await front(page).getByRole("slider").fill("8");
+  await press(page, "Pass");
+  await expect(person(page, "Juno")).toBeVisible();
+  await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:0[1-3] \//, { timeout: 15_000 });
+});
+
 test("with reduced motion, people change without sliding", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);

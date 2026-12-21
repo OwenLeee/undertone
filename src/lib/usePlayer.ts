@@ -83,7 +83,10 @@ export function usePlayer(onError: () => void): Player {
       const audio = load(id);
       if (!audio) return;
       if (switching || audio.readyState === 0) {
-        audio.addEventListener("loadedmetadata", () => (audio.currentTime = seconds), { once: true });
+        const jump = () => {
+          if (loaded.current === id) audio.currentTime = seconds; // by now it could be another voice
+        };
+        audio.addEventListener("loadedmetadata", jump, { once: true });
         // Pressing play already started the download, and loading again would cancel the play.
         if (audio.paused) audio.load();
       } else audio.currentTime = seconds;
