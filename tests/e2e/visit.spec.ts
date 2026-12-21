@@ -173,6 +173,27 @@ test("moving the slider while a voice is still loading doesn't move the next voi
   await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:0[1-3] \//, { timeout: 15_000 });
 });
 
+test.describe("after a recording fails to load", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.route("**/voices/tess.mp3", (route) => route.abort(), { times: 1 });
+    await open(page);
+    await press(page, "Play Tess");
+    await expect(page.getByRole("status")).toHaveText("That recording didn't load. Try again.");
+  });
+
+  test("pressing play once tries again", async ({ page }) => {
+    await press(page, "Play Tess");
+    await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:0[1-9] \//, { timeout: 15_000 });
+  });
+
+  test("moving the slider loads it again, at that point", async ({ page }) => {
+    await front(page).getByRole("slider").fill("8");
+    await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:08 \//);
+    await press(page, "Play Tess");
+    await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:(09|1\d) \//, { timeout: 15_000 });
+  });
+});
+
 test("with reduced motion, people change without sliding", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);

@@ -15,6 +15,12 @@ export type Player = {
   onFrame: (callback: () => void) => () => void;
 };
 
+/**
+ * True when the recording itself didn't arrive. A decoding error doesn't count: Firefox reports one when there is
+ * no sound device, and then plays on in silence.
+ */
+const didNotLoad = ({ error }: HTMLAudioElement) => error !== null && error.code !== MediaError.MEDIA_ERR_DECODE;
+
 /** One audio element for the whole page, so two voices can never overlap. */
 export function usePlayer(onError: () => void): Player {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -44,6 +50,7 @@ export function usePlayer(onError: () => void): Player {
       else paint();
     };
     const fail = () => {
+      if (didNotLoad(audio)) audio.pause(); // it still counts as playing, and the button would say Pause
       sync();
       report.current();
     };
@@ -60,7 +67,8 @@ export function usePlayer(onError: () => void): Player {
 
   const load = useCallback((id: CharacterId) => {
     const audio = audioRef.current;
-    if (audio && loaded.current !== id) {
+    // After a failure, only setting the address again makes the browser ask for the file again.
+    if (audio && (loaded.current !== id || didNotLoad(audio))) {
       audio.src = `/voices/${id}.mp3`;
       loaded.current = id;
     }
