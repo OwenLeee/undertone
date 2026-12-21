@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "@/styles/base.css";
+import "@/styles/liked.css";
 
 const familjen = localFont({
   src: "../fonts/familjen-grotesk-latin.woff2",
