@@ -60,12 +60,12 @@ A message goes through these steps, and stops at the first one that fails:
 1. The Origin header must be this site.
 2. The body must be small and match the expected shape exactly.
 3. The signature on the earlier conversation must be genuine and under 30 minutes old.
-4. The visitor's address must be under 30 messages in 10 minutes, and under 60 live replies today. Days start at midnight UTC.
+4. The visitor's address must be under 30 messages in 10 minutes, and under 60 messages today. Days start at midnight UTC.
 5. The most this call could cost is reserved from the daily ($0.50) and monthly ($4.50) caps.
 6. Claude writes a reply. The reservation is replaced with the real cost.
 7. The conversation is signed again and sent back.
 
-If a setting is missing, a spending cap is reached or an address has had its 60 live replies, the message box gives way to three questions with written answers. Only sending more than 30 messages in 10 minutes gets a refusal, because many people can share one address. If the store or Claude fails once, the visitor keeps the message box and their words. After a second failure in a row, the three questions take over until live chat works again. Claude is never called without a working limit.
+If a setting is missing, a spending cap is reached or an address has sent its 60 messages for the day, the message box gives way to three questions with written answers. Only sending more than 30 messages in 10 minutes gets a refusal, because many people can share one address. If the store or Claude fails once, the visitor keeps the message box and their words. After a second failure in a row, the three questions take over until live chat works again. Claude is never called without a working limit.
 
 ## Security notes
 
@@ -74,7 +74,7 @@ If a setting is missing, a spending cap is reached or an address has had its 60 
 - The browser holds the conversation, so the server signs it. Changing a word, a character or the expiry breaks the signature. Someone can still go back to an earlier signed point of their own chat; the rate and spending limits count those calls too.
 - `@upstash/ratelimit` lets requests through when Redis is slow. Undertone treats that as the store being down.
 - The visitor's address comes from the header Vercel sets itself. Anywhere else, all visitors share one allowance.
-- One address can't use up the day's budget. Its 60 live replies normally cost 2 to 3% of it. A script that sends the longest possible chats could reach nearly half, so three such addresses could use up the day. Then everyone gets written answers, and the cost stays capped.
+- One address can't use up the day's budget. Its 60 messages a day normally cost 2 to 3% of it. A script that sends the longest possible chats could reach nearly half, so three such addresses could use up the day. Then everyone gets written answers, and the cost stays capped.
 - Logs hold the time, character, token count and result. They never hold what anyone wrote.
 - Prompt injection can't be ruled out. The design makes sure a success reaches nothing and costs little.
 
@@ -105,6 +105,8 @@ If a setting is missing, a spending cap is reached or an address has had its 60 
 
 ## Licence and credits
 
-This code is public to read, but it is not open source. All rights reserved: please don't copy or reuse it.
+© 2026 Owen Lee. All rights reserved.
+
+This code is public to read, but it is not open source. Please don't copy or reuse it.
 
 The voices, typefaces and packages keep their own licences. The voices were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0). The typeface is [Familjen Grotesk](https://github.com/Familjen-Sthlm/Familjen-Grotesk), and the logo's letters are drawn from [Gabarito](https://github.com/naipefoundry/gabarito). Both use the SIL Open Font License.
