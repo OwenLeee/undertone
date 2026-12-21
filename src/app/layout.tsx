@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   title: "Undertone: Hear someone before you meet them.",
   description,
   alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: "Undertone", title: "Hear someone before you meet them.", description, url: "/" },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
