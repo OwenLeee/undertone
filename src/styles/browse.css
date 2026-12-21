@@ -1,0 +1,88 @@
+.stage { position: absolute; inset: 0; overflow: hidden; background: var(--night); }
+.under { pointer-events: none; }
+.sheet {
+  --side: max(40px, (100% - 1320px) / 2);
+  position: absolute; inset: 0; background: var(--g); color: var(--i);
+  display: grid; grid-template-columns: 1fr minmax(0, 470px); grid-template-rows: auto 1fr auto; column-gap: 40px;
+  padding: 26px var(--side) 112px;
+  user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: grab;
+}
+[data-dragging] .sheet { cursor: grabbing; }
+.sheet > :is(.identity, .words, .seekrow) { opacity: var(--shown, 1); }
+.identity h2 { font-size: 116px; line-height: 0.86; letter-spacing: -0.04em; font-weight: 700; margin-left: -5px; }
+.identity p { font-size: 20px; margin-top: 14px; }
+.identity .aivoice { display: none; }
+.words { font-size: 19px; line-height: 1.42; padding-top: 8px; }
+.score-space { grid-column: 1 / -1; margin: 22px 0 10px; min-height: 0; }
+
+.art { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.art .mk { fill: var(--m); }
+.art line { stroke: currentColor; stroke-width: 1; }
+.art .lines line { opacity: 0.24; }
+.art .head { stroke-width: 2.5; stroke-linecap: round; }
+
+.seekrow { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; position: relative; }
+.clock { font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.seek {
+  --rest: color-mix(in srgb, currentColor 26%, transparent);
+  flex: 1; min-width: 0; appearance: none; -webkit-appearance: none;
+  height: 28px; margin: 0; background: none; cursor: pointer; color: inherit;
+}
+.seek::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(to right, currentColor var(--done, 0%), var(--rest) var(--done, 0%));
+}
+.seek::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 8px; background: currentColor; margin-top: -6px; }
+.seek::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rest); }
+.seek::-moz-range-progress { height: 4px; border-radius: 2px; background: currentColor; }
+.seek::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 8px; background: currentColor; }
+
+.youliked {
+  position: absolute; inset: 6px 0 98px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 0.4s 0.25s, visibility 0s 0.25s;
+}
+.youliked p { max-width: 25ch; margin-top: 16px; font-size: 18px; }
+.youliked .big { font-size: 60px; line-height: 0.96; letter-spacing: -0.035em; font-weight: 700; margin: 0; }
+[data-matched] .sheet { cursor: default; }
+[data-matched] .sheet:not(.under) .youliked { opacity: 1; visibility: visible; }
+[data-matched] .sheet:not(.under) > :is(.identity, .words, .seekrow) { visibility: hidden; }
+
+.strip {
+  position: absolute; left: 0; top: 0; bottom: 0; width: 0; overflow: hidden;
+  background: var(--i); color: var(--g); display: grid; place-items: center;
+}
+.strip svg { width: 34px; height: 34px; }
+
+.controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 40px 30px; color: var(--i); transition: opacity 0.16s; }
+.controls[data-leaving="true"] { opacity: 0; }
+.controls .row { display: flex; gap: 12px; justify-content: center; }
+.controls .play { min-width: 150px; }
+.controls .line { min-width: 140px; }
+
+@container app (max-width: 700px) {
+  .sheet { display: flex; flex-direction: column; padding: 22px 20px 98px; }
+  .identity h2 { font-size: 78px; margin-left: -3px; }
+  .identity p { font-size: 18px; margin-top: 10px; }
+  .identity .aivoice { display: block; font-size: 15px; margin-top: 2px; }
+  .score-space { flex: 1; margin: 18px 0 6px; }
+  .words { order: 2; font-size: 17px; line-height: 1.4; padding-top: 10px; }
+  .controls { padding: 0 16px 22px; }
+  .controls .row { gap: 8px; }
+  .controls .btn { flex: 1; min-width: 0; padding: 0 8px; gap: 8px; }
+  .controls .play { flex: 1.25; }
+  .controls kbd { display: none; }
+  [data-matched] .controls .btn { font-size: 17px; }
+  .youliked .big { font-size: 42px; }
+  .youliked p { font-size: 16px; max-width: 20ch; margin-top: 12px; }
+}
+@container app (max-width: 350px) {
+  .identity h2 { font-size: 64px; }
+  .words { font-size: 16px; }
+  .controls .btn { font-size: 16px; }
+}
+/* A phone on its side: give the score the room the big name would take. */
+@media (max-height: 620px) and (min-width: 701px) {
+  .identity h2 { font-size: 72px; }
+  .words { font-size: 17px; }
+  .sheet { padding-top: 18px; }
+}
