@@ -148,6 +148,21 @@ test("a voice plays, moves the clock, and the next one starts by itself", async 
   await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:(08|09|10)/);
 });
 
+test("moving the slider while a voice is still loading keeps it playing, from there", async ({ page }) => {
+  let arrive = () => {};
+  const loaded = new Promise<void>((resolve) => (arrive = resolve));
+  await page.route("**/voices/tess.mp3", async (route) => {
+    await loaded;
+    await route.continue();
+  });
+  await open(page);
+  await press(page, "Play Tess");
+  await expect(page.locator(".controls").getByRole("button", { name: "Pause Tess" })).toBeVisible();
+  await front(page).getByRole("slider").fill("8");
+  arrive();
+  await expect(page.locator(".sheet:not(.under) .clock")).toHaveText(/0:(09|1\d) \//, { timeout: 15_000 });
+});
+
 test("with reduced motion, people change without sliding", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await open(page);
