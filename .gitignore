@@ -2,7 +2,7 @@ node_modules/
 .next/
 next-env.d.ts
 # Next.js writes this one whenever the dev server starts
-AGENTS.md
+/AGENTS.md
 *.tsbuildinfo
 test-results/
 playwright-report/
