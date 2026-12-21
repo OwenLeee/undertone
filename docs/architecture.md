@@ -2,7 +2,7 @@
 
 Next.js, React and TypeScript, made to run on Vercel. There is one page and one endpoint.
 
-- **The shapes are the voices.** Each mark is one syllable, measured from the recording. Across is time, height is pitch, size is loudness.
+- **The shapes are the voices.** Each mark is about one syllable, measured from the recording. Across is time, height is pitch, size is loudness.
 - **A visit lives in memory.** Likes and chats are React state. There are no cookies, no browser storage and no database.
 - **The store holds counters only.** Upstash Redis keeps the rate limit and the money spent. Addresses are scrambled with a secret key, no chat text is stored, and every counter expires.
 

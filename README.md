@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/readme/banner.png" width="100%" alt="Undertone, a voice-first dating demo: hear someone before you meet them. Tess, a piano tuner, 29, is playing at 0:09 of 0:14, and her 64 syllables are drawn as red dots on pink. Every person is fictional and every voice is AI-generated."></p>
+<p align="center"><img src="docs/readme/banner.png" width="100%" alt="Undertone, a voice-first dating demo: hear someone before you meet them. Tess, a piano tuner, 29, is playing at 0:09 of 0:14, and her voice is drawn as 64 red dots on pink. Every person is fictional and every voice is AI-generated."></p>
 
 <p align="center">
   <a href="docs/architecture.md">Architecture</a> · <a href="docs/security.md">Security notes</a> · <a href="docs/limits.md">Limits</a> · <a href="#run-it-locally">Run it locally</a>
@@ -19,7 +19,7 @@ Undertone is a small demo of a dating idea where you hear people before anything
 
 ### 1. You press play, and a voice draws itself
 
-Tess talks about tuning pianos for 0:14. Each of her 64 syllables is one dot: across is time, height is pitch, and size is loudness. The dots light up as she speaks, and you can move to any point. Her words are written on the page too. The voice is synthetic, and the page says so.
+Tess talks about tuning pianos for 0:14. Her voice is 64 dots, about one per syllable: across is time, height is pitch, and size is loudness. The dots light up as she speaks, and you can move to any point. Her words are written on the page too. The voice is synthetic, and the page says so.
 
 <p align="center"><img src="docs/readme/step-1-listen.png" width="100%" alt="Tess, piano tuner, 29, playing at 0:09 of 0:14. The dots already spoken are solid red and the rest are pale. Her words are at the top right, and Pass, Pause and Like are below."></p>
 
@@ -37,7 +37,7 @@ Here Juno was passed, and Tess, Imogen and Caleb were liked. You can play each v
 
 ### 4. You open a chat, and the page says where the answers come from
 
-With live chat set up, you can write anything and Claude Haiku 5.5 replies as Tess. Without it, as in this picture, the page says she is "off the clock" and offers three questions with answers written in advance. The same three questions take over when the budget runs out or live chat fails twice in a row.
+With live chat set up, you can write anything and Claude Haiku 5.5, an AI model by Anthropic, replies as Tess. Without it, as in this picture, the page says she is "off the clock" and offers three questions with answers written in advance. The same three questions take over when the small daily or monthly budget for live replies runs out, when one address has sent 60 messages that day, or when live chat fails twice in a row.
 
 <p align="center"><img src="docs/readme/step-4-chat.png" width="100%" alt="A chat with Tess, marked AI character, not a real person. Asked what an out-of-tune piano feels like, she answers: Like a sentence with one word misspelled. You can still read it, but it nags. Below, a note says live chat isn't running and three written questions are offered."></p>
 
@@ -74,7 +74,7 @@ undertone/
 ├── public/voices/   the six recordings
 ├── tests/           unit, store and browser tests
 ├── brand/           logo files that the site itself does not load
-└── docs/            architecture, security, limits and going live
+└── docs/            architecture, security, development, limits and going live
 ```
 
 ## Run it locally
