@@ -1,0 +1,10 @@
+{
+  "name": "undertone",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "description": "Hear someone before you meet them. A voice-first dating demo with AI characters.",
+  "engines": {
+    "node": ">=22"
+  }
+}
