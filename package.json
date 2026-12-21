@@ -13,7 +13,8 @@
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run --project unit"
+    "test": "vitest run --project unit",
+    "test:store": "vitest run --project store"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",
@@ -30,6 +31,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.17.0",
     "eslint-config-next": "^16.5.3",
+    "redis": "^6.4.0",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }
