@@ -2,7 +2,7 @@
 
 ## Not built, or not done yet
 
-- **Some checks on the live site are still open.** The $5 limit in the Claude Console, the comparison of token counts with the Console's usage page, and a visit from a real phone have not been checked. The list is in the [Go-live checklist](go-live.md).
+- **Some go-live checks are still open.** The open boxes in the [Go-live checklist](go-live.md) have not been checked yet.
 - **The tests do not use the real model.** The browser tests use a local stand-in for Claude and for the store, so they prove how the page and the server behave, not what the model says. The real model was checked by hand on the live site on 21 December 2026: 17 replies, all passed. That check does not run again when the code or the prompts change.
 - **There are six people and they are fixed.** Visitors cannot record a voice or add a person.
 - **Liking always works.** The people are AI characters, so there is no second person to say no.
