@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/readme/banner.png" width="100%" alt="Undertone, a voice-first dating demo: hear someone before you meet them. Tess, a piano tuner, 29, is playing at 0:09 of 0:14, and her voice is drawn as 64 red dots on pink. Every person is fictional and every voice is AI-generated."></p>
 
 <p align="center">
-  <a href="docs/architecture.md">Architecture</a> · <a href="docs/security.md">Security notes</a> · <a href="docs/limits.md">Limits</a> · <a href="#run-it-locally">Run it locally</a>
+  <a href="https://undertone.owenlee.dev">Live demo</a> · <a href="docs/architecture.md">Architecture</a> · <a href="docs/security.md">Security notes</a> · <a href="docs/limits.md">Limits</a> · <a href="#run-it-locally">Run it locally</a>
 </p>
 <p align="center"><a href="https://github.com/OwenLeee/undertone/actions/workflows/ci.yml"><img src="https://github.com/OwenLeee/undertone/actions/workflows/ci.yml/badge.svg" alt="CI status"></a></p>
 
@@ -37,7 +37,7 @@ Here Juno was passed, and Tess, Imogen and Caleb were liked. You can play each v
 
 ### 4. You open a chat, and the page says where the answers come from
 
-With live chat set up, you can write anything and Claude Haiku 5.5, an AI model by Anthropic, replies as Tess. Without it, as in this picture, the page says she is "off the clock" and offers three questions with answers written in advance. The same three questions take over when the small daily or monthly budget for live replies runs out, when one address has sent 60 messages that day, or when live chat fails twice in a row.
+On the live site you can write anything, and Claude Haiku 5.5, an AI model by Anthropic, replies as Tess. Without live chat, as in this picture and when you run it locally without keys, the page says she is "off the clock" and offers three questions with answers written in advance. The same three questions take over when the small daily or monthly budget for live replies runs out, when one address has sent 60 messages that day, or when live chat fails twice in a row.
 
 <p align="center"><img src="docs/readme/step-4-chat.png" width="100%" alt="A chat with Tess, marked AI character, not a real person. Asked what an out-of-tune piano feels like, she answers: Like a sentence with one word misspelled. You can still read it, but it nags. Below, a note says live chat isn't running and three written questions are offered."></p>
 
@@ -56,7 +56,7 @@ With live chat set up, you can write anything and Claude Haiku 5.5, an AI model 
 
 ## Architecture
 
-One page runs in the browser and one endpoint answers the chat. The numbers match the steps above. The two outside services are used only when live chat is set up.
+One page runs in the browser and one endpoint answers the chat. The numbers match the steps above. The two outside services are used only when live chat is set up, as it is on the live site.
 
 <p align="center"><img src="docs/readme/architecture.png" width="100%" alt="Three layers. In the browser: 1 voice score, 2 drag, 3 Liked, 4 chat room. It sends the conversation and its signature to the server, which checks, limits, replies and signs again. When live chat is set up, the server uses Upstash Redis for counters only, and Claude Haiku 5.5 for replies."></p>
 
@@ -74,7 +74,7 @@ undertone/
 ├── public/voices/   the six recordings
 ├── tests/           unit, store and browser tests
 ├── brand/           logo files that the site itself does not load
-└── docs/            architecture, security, development, limits and going live
+└── docs/            architecture, security, development, limits and the go-live checklist
 ```
 
 ## Run it locally
@@ -95,8 +95,8 @@ Open `http://localhost:3000`. Live chat needs four secret settings and spends re
 - [Architecture](docs/architecture.md): the parts, and what happens to a message from start to end.
 - [Security notes](docs/security.md): what is protected, what is stored, and what a determined visitor could still do.
 - [Development](docs/development.md): settings for live chat, and how to run each kind of test.
-- [Before it goes live](docs/go-live.md): the release checklist, and what the store costs.
-- [Limits](docs/limits.md): what is not built yet and what the tests do not prove.
+- [Go-live checklist](docs/go-live.md): what was checked on the live site, what is still open, and what the store costs.
+- [Limits](docs/limits.md): what is not built, what is not checked yet, and what the tests do not prove.
 
 ## Licence and credits
 
